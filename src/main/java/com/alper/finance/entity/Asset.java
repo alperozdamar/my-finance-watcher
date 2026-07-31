@@ -51,6 +51,9 @@ public class Asset {
 
     @Column(name = "available_rsu", columnDefinition = "int(11) default 0")
     private int availableRsu;
+
+    @Column(name = "alp_529", columnDefinition = "int(11) default 0")
+    private int alp529;
     
     
     @Transient
@@ -191,6 +194,14 @@ public class Asset {
         this.availableRsu = availableRsu;
     }
 
+    public int getAlp529() {
+        return alp529;
+    }
+
+    public void setAlp529(int alp529) {
+        this.alp529 = alp529;
+    }
+
     @Override
     public String toString() {
         return "Asset{" +
@@ -205,6 +216,7 @@ public class Asset {
                 ", serda=" + serda +
                 ", debt=" + debt +
                 ", availableRsu=" + availableRsu +
+                ", alp529=" + alp529 +
                 ", difference=" + difference +
                 ", total=" + total +
                 ", description='" + description + '\'' +
