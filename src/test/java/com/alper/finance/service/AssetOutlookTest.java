@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class AssetOutlookTest {
 
@@ -24,6 +25,11 @@ public class AssetOutlookTest {
         assertEquals(60000, outlook.getPastYearReadyChange());
         assertEquals(285453, outlook.getNextYearTotal());
         assertEquals(285453, outlook.getNextYearReady());
+        assertEquals(25453, outlook.getNextYearTotalChange());
+        assertEquals(25453, outlook.getNextYearReadyChange());
+        assertTrue(outlook.getForecastExplanation().contains("Sep 1, 2020"));
+        assertTrue(outlook.getForecastExplanation().contains("Dec 15, 2026"));
+        assertTrue(outlook.getForecastExplanation().startsWith("Forecast."));
     }
 
     @Test

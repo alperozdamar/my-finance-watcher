@@ -72,13 +72,25 @@
     </table>
     <p class="text-muted small mb-2">Only the monthly mortgage payment can be edited. The other figures come from the asset history.</p>
 
-    <table class="table table-bordered table-striped">
+    <table class="table table-bordered table-striped outlook-table">
         <thead class="thead-Success">
         <tr>
             <th>Past Year, Total</th>
             <th>Past Year, Money Ready</th>
-            <th>Next Year Total</th>
-            <th>Next Year Money Ready</th>
+            <th>
+                Next Year Total
+                <span class="forecast-tag">forecast</span>
+                <span class="info-tip" tabindex="0" aria-label="How the next-year forecast is calculated">i
+                    <span class="info-tip-text" role="tooltip" th:text="${outlook.forecastExplanation}"></span>
+                </span>
+            </th>
+            <th>
+                Next Year Money Ready
+                <span class="forecast-tag">forecast</span>
+                <span class="info-tip info-tip-end" tabindex="0" aria-label="How the next-year forecast is calculated">i
+                    <span class="info-tip-text" role="tooltip" th:text="${outlook.forecastExplanation}"></span>
+                </span>
+            </th>
         </tr>
         </thead>
         <tbody>
@@ -87,12 +99,20 @@
                 th:classappend="${outlook.pastYearTotalChange >= 0} ? 'text-success' : 'text-danger'"></td>
             <td th:text="${outlook.formatChange(outlook.pastYearReadyChange)}"
                 th:classappend="${outlook.pastYearReadyChange >= 0} ? 'text-success' : 'text-danger'"></td>
-            <td th:text="${outlook.formatMoney(outlook.nextYearTotal)}"></td>
-            <td th:text="${outlook.formatMoney(outlook.nextYearReady)}"></td>
+            <td>
+                <span th:text="${outlook.formatMoney(outlook.nextYearTotal)}"></span>
+                <span th:text="'(' + ${outlook.formatChange(outlook.nextYearTotalChange)} + ')'"
+                      th:classappend="${outlook.nextYearTotalChange >= 0} ? 'text-success' : 'text-danger'"></span>
+            </td>
+            <td>
+                <span th:text="${outlook.formatMoney(outlook.nextYearReady)}"></span>
+                <span th:text="'(' + ${outlook.formatChange(outlook.nextYearReadyChange)} + ')'"
+                      th:classappend="${outlook.nextYearReadyChange >= 0} ? 'text-success' : 'text-danger'"></span>
+            </td>
         </tr>
         </tbody>
     </table>
-    <p class="text-muted small">Past year is the change from the snapshot closest to 12 months earlier. Next year adds the average yearly gain since Sept. 2020.</p>
+    <p class="text-muted small">Past year is the change from the snapshot closest to 12 months earlier. Next year is a forecast. The amount in parentheses is the average yearly change added to the latest figure. Hover the i for the calculation.</p>
 
     <script th:inline="javascript">
         /*<![CDATA[*/
