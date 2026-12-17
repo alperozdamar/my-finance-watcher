@@ -56,12 +56,43 @@
         <tr>
             <td th:text="'$'+ ${statistic.getTotalAsset()}"/>
             <td th:text="'$'+${statistic.getReadyMoney()}"/>
-            <td th:text="'$'+2991"/>
+            <td>
+                <form th:action="@{/assets/mortgage}" method="post" class="form-inline">
+                    <input type="hidden" name="limit" th:value="${selectedLimit}"/>
+                    <input type="number" name="payment" min="0" max="100000" required
+                           class="form-control form-control-sm" style="width: 6.5rem;"
+                           th:value="${mortgagePayment}" aria-label="Monthly mortgage payment"/>
+                    <button type="submit" class="btn btn-outline-primary btn-sm ml-1">Save</button>
+                </form>
+            </td>
             <td th:text="'$'+${statistic.getMonthlySavingAverage()}"/>
             <td th:text="'$'+${statistic.getThreeMonthsSavingAverage()}"/>
         </tr>
         </tbody>
     </table>
+    <p class="text-muted small mb-2">Only the monthly mortgage payment can be edited. The other figures come from the asset history.</p>
+
+    <table class="table table-bordered table-striped">
+        <thead class="thead-Success">
+        <tr>
+            <th>Past Year, Total</th>
+            <th>Past Year, Money Ready</th>
+            <th>Next Year Total</th>
+            <th>Next Year Money Ready</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td th:text="${outlook.formatChange(outlook.pastYearTotalChange)}"
+                th:classappend="${outlook.pastYearTotalChange >= 0} ? 'text-success' : 'text-danger'"></td>
+            <td th:text="${outlook.formatChange(outlook.pastYearReadyChange)}"
+                th:classappend="${outlook.pastYearReadyChange >= 0} ? 'text-success' : 'text-danger'"></td>
+            <td th:text="${outlook.formatMoney(outlook.nextYearTotal)}"></td>
+            <td th:text="${outlook.formatMoney(outlook.nextYearReady)}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-muted small">Past year is the change from the snapshot closest to 12 months earlier. Next year adds the average yearly gain since Sept. 2020.</p>
 
     <script th:inline="javascript">
         /*<![CDATA[*/

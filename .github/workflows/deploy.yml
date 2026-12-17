@@ -23,23 +23,28 @@ jobs:
         run: mvn --batch-mode --update-snapshots verify -Dmaven.test.skip=true
 
       - name: Get version from pom.xml
+        if: github.event_name == 'push'
         id: get_version
         run: echo "VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)" >> $GITHUB_ENV
 
       - name: Build Docker image
+        if: github.event_name == 'push'
         run: |
           docker build --no-cache . -t ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.REPO }}:${{ env.VERSION }} 
           docker tag ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.REPO }}:${{ env.VERSION }} ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.REPO }}:latest
 
       - name: Login to DockerHub
+        if: github.event_name == 'push'
         run: echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
 
       - name: Push Docker image
+        if: github.event_name == 'push'
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.REPO }}:${{ env.VERSION }}
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.REPO }}:latest
 
       - name: Deploy to EC2 via SSH
+        if: github.event_name == 'push'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}

@@ -19,3 +19,9 @@ target/
 /target/
 .idea/
 my-finance-watcher.iml
+database-dump-2025-04-22.sql
+application-local.properties
+
+# Local copies of the production databases. Never commit.
+db/myfinance-*.sql
+db/worldcup-*.sql
