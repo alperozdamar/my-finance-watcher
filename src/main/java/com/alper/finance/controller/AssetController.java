@@ -1,7 +1,10 @@
 package com.alper.finance.controller;
 
+import com.alper.finance.dao.HouseholdSettingRepository;
 import com.alper.finance.entity.Asset;
+import com.alper.finance.entity.HouseholdSetting;
 import com.alper.finance.entity.Statistic;
+import com.alper.finance.service.AssetOutlook;
 import com.alper.finance.service.AssetService;
 import org.springframework.beans.propertyeditors.CustomDateEditor;
 import org.springframework.stereotype.Controller;
@@ -22,9 +25,11 @@ import java.util.stream.Collectors;
 public class AssetController {
 
     private AssetService assetService;
+    private HouseholdSettingRepository householdSettingRepository;
 
-    public AssetController(AssetService theAssetService) {
+    public AssetController(AssetService theAssetService, HouseholdSettingRepository householdSettingRepository) {
         assetService = theAssetService;
+        this.householdSettingRepository = householdSettingRepository;
     }
 
     // add mapping for "/list"
@@ -46,6 +51,8 @@ public class AssetController {
                 : theAssets;
 
         theModel.addAttribute("selectedLimit", effectiveLimit);
+        theModel.addAttribute("outlook", AssetOutlook.from(theAssets));
+        theModel.addAttribute("mortgagePayment", currentMortgagePayment());
 
         // Statistics calculation
         Statistic statistic = new Statistic();
@@ -101,7 +108,6 @@ public class AssetController {
         // Add to model
         theModel.addAttribute("assets", visibleAssets); // only limited rows in table
         theModel.addAttribute("statistic", statistic);
-        theModel.addAttribute("selectedLimit", limit);  // to preserve dropdown state
 
         theModel.addAttribute("assetDates", assetDates);
         theModel.addAttribute("totalAssets", totalAssets);
@@ -112,6 +118,28 @@ public class AssetController {
         theModel.addAttribute("ytdMoneyReady", ytdMoneyReady);
 
         return "assets/list-assets";
+    }
+
+    @PostMapping("/mortgage")
+    public String updateMortgagePayment(@RequestParam int payment,
+                                        @RequestParam(value = "limit", required = false) Integer limit) {
+        if (payment >= 0 && payment <= 100000) {
+            HouseholdSetting setting = householdSettingRepository.findById(HouseholdSetting.SINGLETON_ID)
+                    .orElseGet(HouseholdSetting::new);
+            setting.setId(HouseholdSetting.SINGLETON_ID);
+            setting.setMonthlyMortgagePayment(payment);
+            householdSettingRepository.save(setting);
+        }
+        if (limit == null) {
+            return "redirect:/assets/list";
+        }
+        return "redirect:/assets/list?limit=" + limit;
+    }
+
+    private int currentMortgagePayment() {
+        return householdSettingRepository.findById(HouseholdSetting.SINGLETON_ID)
+                .map(HouseholdSetting::getMonthlyMortgagePayment)
+                .orElse(HouseholdSetting.DEFAULT_MORTGAGE_PAYMENT);
     }
 
     @GetMapping("/showFormForAdd")
